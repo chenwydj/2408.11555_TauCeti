@@ -51,7 +51,7 @@ lemma rpow_one_sub_natCast {x : ℝ} (hx : 0 < x) {N : ℕ} (hN : 1 ≤ N) :
 /-- **Oscillation decay for `p = N ≥ 3`** (normalised solutions of the regularised problem). -/
 theorem decay_critical (hN : 3 ≤ N) {Co C1 ν0 : ℝ} (hν0 : 0 < ν0)
     (hin : ReductionInputs N N Co C1) (hlo : CapLowerCritical N) (hhi : CapUpperCritical N) :
-    ∃ H1 h0 c γ : ℝ, 0 < H1 ∧ 0 < h0 ∧ 0 < c ∧ 0 < γ ∧ γ < 1 ∧
+    ∃ H1 h0 c γ : ℝ, 0 < H1 ∧ 0 < h0 ∧ h0 ≤ H1 ∧ 0 < c ∧ 0 < γ ∧ γ < 1 ∧
       ∀ ν ε : ℝ, 0 < ν → ν ≤ ν0 → 0 < ε → ε < 1 →
       ∀ A, StructureCond N N Co C1 A →
       ∀ (E : Set (Sp N)) (ta tb : ℝ), IsOpen E →
@@ -228,7 +228,8 @@ theorem decay_critical (hN : 3 ≤ N) {Co C1 ν0 : ℝ} (hν0 : 0 < ν0)
   have hℓ : 0 < Real.log (1 / lam) := by
     apply Real.log_pos; rw [lt_div_iff₀ hl0]; linarith
   refine ⟨P.Hf 1, P.h0, c * (Real.log (1 / lam)) ^ (-(N : ℝ)⁻¹), γ,
-    lt_of_lt_of_le hP.h0_pos (hP.h0_le_Hf one_pos le_rfl), hP.h0_pos, by positivity, hγ0, hγ1, ?_⟩
+    lt_of_lt_of_le hP.h0_pos (hP.h0_le_Hf one_pos le_rfl), hP.h0_pos,
+    hP.h0_le_Hf one_pos le_rfl, by positivity, hγ0, hγ1, ?_⟩
   intro ν ε hν hνν0 hε hε1 A hA E ta tb hE u hu hsol x0 t0 R hR hG hbdd hosc r hr0 hr
   have hr' : r ≤ lam * (R / P.Λi) := by rw [hγ] at hr; linarith [show lam / P.Λi * R = lam * (R / P.Λi) by ring]
   obtain ⟨n, hn, hosc'⟩ := P.decay hP h23L h23U h24L h24U h31 hP31 hR1pos hratio a

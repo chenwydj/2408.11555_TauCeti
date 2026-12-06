@@ -30,7 +30,7 @@ variable {N : ℕ}
 problem).  The constants `H₁, h₀, β, γ` are independent of the latent heat `ν`. -/
 theorem decay_holder {p Co C1 : ℝ} (hp : 2 < p)
     (hin : ReductionInputs N p Co C1) (hlo : CapLowerSuper N p) :
-    ∃ H1 h0 β γ : ℝ, 0 < H1 ∧ 0 < h0 ∧ 0 < β ∧ 0 < γ ∧ γ < 1 ∧
+    ∃ H1 h0 β γ : ℝ, 0 < H1 ∧ 0 < h0 ∧ h0 ≤ H1 ∧ 0 < β ∧ 0 < γ ∧ γ < 1 ∧
       ∀ ν ε : ℝ, 0 < ν → 0 < ε → ε < 1 →
       ∀ A, StructureCond N p Co C1 A →
       ∀ (E : Set (Sp N)) (ta tb : ℝ), IsOpen E →
@@ -78,7 +78,12 @@ theorem decay_holder {p Co C1 : ℝ} (hp : 2 < p)
   have hξt := hP0.hξt
   have hH1pos : 0 < H1 := by positivity
   refine ⟨H1, P0.h0, Real.log (1 / κ0) / Real.log (1 / lam), γ,
-    hH1pos, hP0.h0_pos, by positivity, hγ0, hγ1, ?_⟩
+    hH1pos, hP0.h0_pos, ?_, by positivity, hγ0, hγ1, ?_⟩
+  · show 2 ^ (p + 1) * B * (ξt * P0.Γmax / 8) ^ (2 - p) ≤ H1
+    rw [hH1]
+    have : (ξt * P0.Γmax / 8) ^ (2 - p) ≤ (ξt * (1 / 8) * b1) ^ (2 - p) :=
+      Real.rpow_le_rpow_of_nonpos (by positivity) (by nlinarith) (by linarith)
+    gcongr
   intro ν ε hν hε hε1 A hA E ta tb hE u hu hsol x0 t0 R hR hG hbdd hosc r hr0 hr
   obtain ⟨c1, hP, h24L, h24U⟩ := hc1 ν hν
   set P : RedParams := ⟨N, p, νo, δL, δU, c1, ct, ξt, ηP, B, Λ⟩ with hPdef
