@@ -3,6 +3,7 @@ You can only use the latest version of Mathlib (https://github.com/leanprover-co
 DO NOT USE OR CONSIDER ANY OTHER SOURCES OR MEMORY!
 
 Please run this job with "/goal" and do not stop until you believe the formalization is finished.
+You must formalize everything, without leaving any sorry!
 USE YOUR BEST MATHEMATICAL JUDGMENT AND DO NOT ASK ANY QUESTIONS OR REQUEST PERMISSION.
 
 During this formalization, please periodically (every 30min) `git add -A .` and commit and push.
