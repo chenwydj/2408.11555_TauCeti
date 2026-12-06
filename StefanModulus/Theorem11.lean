@@ -3,6 +3,7 @@ Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license.
 -/
 import StefanModulus.Main
+import StefanModulus.CapacityBounds
 
 /-!
 # Theorem 1.1 (main result of the paper)
@@ -24,7 +25,7 @@ in `E_T` (approximated locally uniformly by solutions of the regularised problem
 `r = |x₀ - x₁| + M^{(N-2)/N} |t₀ - t₁|^{1/N} ≤ γR`,
 
 `|u(x₀,t₀) - u(x₁,t₁)| ≤ M exp(-c (ln(γR/r))^{1/N})`,   `M = max{1, osc_{E_T} u}`. -/
-theorem theorem_1_1_I (hN : 3 ≤ N) {Co C1 ν : ℝ} (hν : 0 < ν)
+theorem theorem_1_1_I_of_capEstimates (hN : 3 ≤ N) {Co C1 ν : ℝ} (hν : 0 < ν)
     (hin : ReductionInputs N N Co C1) (hlo : CapLowerCritical N) (hhi : CapUpperCritical N) :
     ∃ c γ : ℝ, 0 < c ∧ 0 < γ ∧ γ < 1 ∧
       ∀ A, StructureCond N N Co C1 A →
@@ -81,7 +82,7 @@ regularised problems), every `K ⊆ E_T`, every `R > 0` with `8R ≤ p-dist_par(
 `|u(x₀,t₀) - u(x₁,t₁)| ≤ C M (r/R)^β`,   `M = max{1, osc_{E_T} u}`.
 
 (The condition `p > N` enters through the capacity estimate `CapLowerSuper N p`.) -/
-theorem theorem_1_1_II {p Co C1 : ℝ} (hp : 2 < p) (_hpN : (N : ℝ) < p)
+theorem theorem_1_1_II_of_capEstimates {p Co C1 : ℝ} (hp : 2 < p) (_hpN : (N : ℝ) < p)
     (hin : ReductionInputs N p Co C1) (hlo : CapLowerSuper N p) :
     ∃ C β γ : ℝ, 1 < C ∧ 0 < β ∧ β < 1 ∧ 0 < γ ∧ γ < 1 ∧
       ∀ ν : ℝ, 0 < ν → ∀ A, StructureCond N p Co C1 A →
@@ -145,5 +146,41 @@ theorem theorem_1_1_II {p Co C1 : ℝ} (hp : 2 < p) (_hpN : (N : ℝ) < p)
   calc |u z0 - u z1| ≤ M * (r / (γ * R)) ^ β := h
     _ ≤ M * (r / (γ * R)) ^ β' := mul_le_mul_of_nonneg_left h2 hM0.le
     _ = γ ^ (-β') * M * (r / R) ^ β' := by rw [e2]; ring
+
+/-! ### Theorem 1.1 with the capacity estimates derived from (A.2) -/
+
+/-- **Theorem 1.1 (I)** (`p = N ≥ 3`), with the capacity estimates (A.4) derived from the
+quoted capacity of annuli (A.2). -/
+theorem theorem_1_1_I (hN : 3 ≤ N) {Co C1 ν : ℝ} (hν : 0 < ν)
+    (hin : ReductionInputs N N Co C1) (hcap : CapBallFormula N N) :
+    ∃ c γ : ℝ, 0 < c ∧ 0 < γ ∧ γ < 1 ∧
+      ∀ A, StructureCond N N Co C1 A →
+      ∀ (E : Set (Sp N)) (T : ℝ), IsOpen E →
+      ∀ u : SpT N → ℝ, IsStefanSol N ν A (openSlab E 0 T) u → BddOn u (slab E 0 T) →
+        ApproxByRegSol N ν A E T u →
+      ∀ K ⊆ slab E 0 T, ∀ R : ℝ, 0 < R →
+        8 * R ≤ pParDist N (max 1 (osc u (slab E 0 T))) K E T →
+      ∀ z0 ∈ K, ∀ z1 ∈ K, intrinsicDist N (max 1 (osc u (slab E 0 T))) z0 z1 ≤ γ * R →
+        |u z0 - u z1| ≤ max 1 (osc u (slab E 0 T)) *
+          Real.exp (-c * (Real.log (γ * R / intrinsicDist N (max 1 (osc u (slab E 0 T))) z0 z1))
+            ^ ((N : ℝ)⁻¹)) :=
+  theorem_1_1_I_of_capEstimates hN hν hin (capLowerCritical_of_capBall (by omega) hcap)
+    (capUpperCritical_of_capBall (by omega) hcap)
+
+/-- **Theorem 1.1 (II)** (`p > max{2, N}`), with the capacity estimate (A.4) derived from the
+quoted capacity of annuli (A.2).  The constants are independent of the latent heat `ν`. -/
+theorem theorem_1_1_II (hN : 1 ≤ N) {p Co C1 : ℝ} (hp : 2 < p) (hpN : (N : ℝ) < p)
+    (hin : ReductionInputs N p Co C1) (hcap : CapBallFormula N p) :
+    ∃ C β γ : ℝ, 1 < C ∧ 0 < β ∧ β < 1 ∧ 0 < γ ∧ γ < 1 ∧
+      ∀ ν : ℝ, 0 < ν → ∀ A, StructureCond N p Co C1 A →
+      ∀ (E : Set (Sp N)) (T : ℝ), IsOpen E →
+      ∀ u : SpT N → ℝ, IsStefanSol p ν A (openSlab E 0 T) u → BddOn u (slab E 0 T) →
+        ApproxByRegSol p ν A E T u →
+      ∀ K ⊆ slab E 0 T, ∀ R : ℝ, 0 < R →
+        8 * R ≤ pParDist p (max 1 (osc u (slab E 0 T))) K E T →
+      ∀ z0 ∈ K, ∀ z1 ∈ K, intrinsicDist p (max 1 (osc u (slab E 0 T))) z0 z1 ≤ γ * R →
+        |u z0 - u z1| ≤ C * max 1 (osc u (slab E 0 T)) *
+          (intrinsicDist p (max 1 (osc u (slab E 0 T))) z0 z1 / R) ^ β :=
+  theorem_1_1_II_of_capEstimates hp hpN hin (capLowerSuper_of_capBall hN hpN hcap)
 
 end StefanModulus
