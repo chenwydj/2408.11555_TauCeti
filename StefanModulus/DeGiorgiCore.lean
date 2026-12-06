@@ -402,6 +402,151 @@ lemma DGHyp.step (h : DGHyp N p ν γE γS v gr x0 t1 ρ T μ) (hN : 1 ≤ N) (h
         mul_le_mul_of_nonneg_left (hmk.trans hq) (by positivity)
     _ = (2 ^ (n + 2) / w) ^ q * (2 * γS * Bn ^ (1 + p / N)) := by rw [hc_inv]
 
+lemma pow_rpow_comm' {x : ℝ} (hx : 0 ≤ x) (m : ℕ) (y : ℝ) : (x ^ m) ^ y = (x ^ y) ^ m := by
+  rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hx, ← Real.rpow_mul hx, mul_comm]
+
+lemma dgb_gt_one (hN : 1 ≤ N) (hp : 0 < p) : 1 < dgb N p := by
+  unfold dgb
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
+  have h1 : 1 < (2 : ℝ) ^ (p * (N + 2) / N) := Real.one_lt_rpow (by norm_num) (by positivity)
+  have h2 : 1 ≤ ((2 : ℝ) ^ p) ^ (1 + p / N) :=
+    Real.one_le_rpow (Real.one_le_rpow (by norm_num) hp.le) (by positivity)
+  nlinarith
+
+/-- **The recursion** `Y_{n+1} ≤ C δ^{p/N} b^n Y_n^{1+p/N}` for `Y_n = |A_n| / |Q_ρ|`. -/
+lemma dg_recursion {p γE γS δ w ρ T a a' : ℝ} (hN : 1 ≤ N) (hp : 2 < p) (hγE : 1 ≤ γE)
+    (hγS : 0 < γS) (hδ : 0 < δ) (hw : 0 < w) (hρ : 0 < ρ) (hTdef : T = δ * w ^ (2 - p) * ρ ^ p)
+    (ha : 0 ≤ a) (n : ℕ)
+    (hstep : a' ≤ (2 ^ (n + 2) / w) ^ (p * (N + 2) / N) *
+      (2 * γS * (γE * ((2 : ℝ) ^ p) ^ (n + 3) * ρ ^ (-p) * w ^ p * a) ^ (1 + p / N))) :
+    a' / ((2 * ρ) ^ N * T) ≤ dgC N p γE γS * δ ^ (p / N) * dgb N p ^ n *
+      (a / ((2 * ρ) ^ N * T)) ^ (1 + p / N) := by
+  have hp0 : 0 < p := by linarith
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
+  set α := p / N with hα
+  set q := p * (N + 2) / N with hq
+  set V := (2 * ρ) ^ N * T with hV
+  have hT : 0 < T := by rw [hTdef]; positivity
+  have hV0 : 0 < V := by positivity
+  set P2 := (2 : ℝ) ^ p with hP2
+  have hP2 : 0 < P2 := by positivity
+  set Y := a / V with hY
+  have hY0 : 0 ≤ Y := div_nonneg ha hV0.le
+  have haY : a = Y * V := by rw [hY]; field_simp
+  -- expand the right-hand side of the step
+  have e1 : (2 ^ (n + 2) / w) ^ q = (2 ^ q) ^ 2 * (2 ^ q) ^ n * w ^ (-q) := by
+    rw [Real.div_rpow (by positivity) hw.le, pow_rpow_comm' (by norm_num), Real.rpow_neg hw.le,
+      div_eq_mul_inv, pow_add]
+    ring
+  have e2 : (γE * P2 ^ (n + 3) * ρ ^ (-p) * w ^ p * a) ^ (1 + α) =
+      γE ^ (1 + α) * ((P2 ^ (1 + α)) ^ 3 * (P2 ^ (1 + α)) ^ n) * (ρ ^ (-p) * w ^ p) ^ (1 + α) *
+        (Y ^ (1 + α) * V * V ^ α) := by
+    rw [haY]
+    have hγ0 : 0 ≤ γE := by linarith
+    rw [show γE * P2 ^ (n + 3) * ρ ^ (-p) * w ^ p * (Y * V) =
+      γE * P2 ^ (n + 3) * (ρ ^ (-p) * w ^ p) * (Y * V) by ring]
+    rw [Real.mul_rpow (by positivity) (by positivity), Real.mul_rpow (by positivity) (by positivity),
+      Real.mul_rpow hγ0 (by positivity), pow_rpow_comm' hP2.le, Real.mul_rpow hY0 hV0.le,
+      Real.rpow_add' hV0.le (by positivity), Real.rpow_one, pow_add]
+    ring
+  have hscal := dg_scaling (p := p) (w := w) (ρ := ρ) (δ := δ) hN hw hρ hδ
+  rw [← hTdef] at hscal
+  -- combine
+  have key : a' ≤ V * (dgC N p γE γS * δ ^ α * dgb N p ^ n * Y ^ (1 + α)) := by
+    refine hstep.trans (le_of_eq ?_)
+    rw [e1, e2]
+    unfold dgC dgb
+    rw [mul_pow]
+    have hs : w ^ (-q) * (ρ ^ (-p) * w ^ p) ^ (1 + α) * V ^ α = 2 ^ p * δ ^ α := hscal
+    calc (2 ^ q) ^ 2 * (2 ^ q) ^ n * w ^ (-q) * (2 * γS * (γE ^ (1 + α) *
+          ((P2 ^ (1 + α)) ^ 3 * (P2 ^ (1 + α)) ^ n) * (ρ ^ (-p) * w ^ p) ^ (1 + α) *
+          (Y ^ (1 + α) * V * V ^ α)))
+        = V * (2 * γS * γE ^ (1 + α) * (2 ^ q) ^ 2 * (P2 ^ (1 + α)) ^ 3 *
+            (w ^ (-q) * (ρ ^ (-p) * w ^ p) ^ (1 + α) * V ^ α) *
+            ((2 ^ q) ^ n * (P2 ^ (1 + α)) ^ n) * Y ^ (1 + α)) := by ring
+      _ = V * (2 * γS * γE ^ (1 + α) * (2 ^ q) ^ 2 * (P2 ^ (1 + α)) ^ 3 * (2 ^ p * δ ^ α) *
+            ((2 ^ q) ^ n * (P2 ^ (1 + α)) ^ n) * Y ^ (1 + α)) := by rw [hs]
+      _ = V * (2 * γS * γE ^ (1 + α) * (2 ^ q) ^ 2 * (P2 ^ (1 + α)) ^ 3 * 2 ^ p * δ ^ α *
+            ((2 ^ q) ^ n * (P2 ^ (1 + α)) ^ n) * Y ^ (1 + α)) := by ring
+  rw [div_le_iff₀ hV0]
+  linarith [key]
+
+variable {p ν γE γS : ℝ} {v : SpT N → ℝ} {gr : ℝ → SpT N → ℝ} {x0 : Sp N} {t1 ρ T μ w : ℝ}
+
+/-- **The De Giorgi iteration (proof of Lemma 2.4, abstract form).** -/
+theorem DGHyp.conclusion (h : DGHyp N p ν γE γS v gr x0 t1 ρ T μ) (hN : 1 ≤ N) (hp : 2 < p)
+    (hγE : 1 ≤ γE) (hγS : 0 < γS) (hν : 0 < ν) (hρ : 0 < ρ) (hw : 0 < w) (hw1 : w ≤ 1)
+    {δ c1 X : ℝ} (hδ : 0 < δ) (hTdef : T = δ * w ^ (2 - p) * ρ ^ p) (hX : 0 < X)
+    (hm0 : volume.real ({x | v (x, t1) ≤ μ + w} ∩ cube x0 (2 * ρ)) ≤
+      c1 * w ^ (((N : ℝ) + 2 * p) / p) * volume.real (cube x0 (2 * ρ)))
+    (hc1 : 2 * max 1 ν * c1 * w ^ (1 + ((N : ℝ) + 2 * p) / p) * (4 * ρ) ^ N ≤
+      ρ ^ (-p) * w ^ p * X * ((2 * ρ) ^ N * T))
+    (hδsmall : (2 : ℝ) ^ N ≤ (dgC N p γE γS * δ ^ (p / N)) ^ (-(p / N)⁻¹) *
+      dgb N p ^ (-((p / N) ^ 2)⁻¹))
+    (h22 : volume.real ({z | v z ≤ μ + w / 2} ∩ tcyl x0 ρ t1 T) ≤
+        X * volume.real (tcyl x0 ρ t1 T) →
+      ∀ z ∈ cube x0 (ρ / 2) ×ˢ Ioc (t1 + (1 - 2 ^ (-p)) * T) (t1 + T), μ + w / 4 ≤ v z) :
+    ∀ z ∈ cube x0 (ρ / 2) ×ˢ Ioc (t1 + (1 - 2 ^ (-p)) * T) (t1 + T), μ + w / 4 ≤ v z := by
+  have hp0 : 0 < p := by linarith
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
+  have hT : 0 < T := by rw [hTdef]; positivity
+  by_cases halt : ∃ n, dga v x0 t1 ρ T μ w n ≤ X * volume.real (tcyl x0 ρ t1 T)
+  · obtain ⟨n, hn⟩ := halt
+    apply h22
+    refine le_trans ?_ hn
+    apply measureReal_mono _ (measure_ne_top_of_subset inter_subset_right
+      (volume_tcyl_lt_top x0 (dgr_pos hρ n) hT.le t1).ne)
+    rintro z ⟨hz1, hz2⟩
+    refine ⟨?_, prod_mono (cube_mono (le_dgr hρ n)) le_rfl hz2⟩
+    simp only [mem_setOf_eq] at hz1 ⊢
+    exact lt_of_le_of_lt hz1 (lt_dgk hw n)
+  push_neg at halt
+  set V := (2 * ρ) ^ N * T with hV
+  have hV0 : 0 < V := by positivity
+  set Y : ℕ → ℝ := fun n => dga v x0 t1 ρ T μ w n / V with hY
+  have hY0 : ∀ n, 0 ≤ Y n := fun n => div_nonneg (dga_nonneg n) hV0.le
+  have hrec : ∀ n, Y (n + 1) ≤ dgC N p γE γS * δ ^ (p / N) * dgb N p ^ n * Y n ^ (1 + p / N) :=
+    fun n => dg_recursion hN hp hγE hγS hδ hw hρ hTdef (dga_nonneg n) n
+      (h.step hN hp hγE hγS hν hρ hT hw hw1 hm0 hc1 n (halt n))
+  have hYstart : Y 0 ≤ 2 ^ N := by
+    simp only [hY]
+    rw [div_le_iff₀ hV0]
+    have h1 : dga v x0 t1 ρ T μ w 0 ≤ volume.real (tcyl x0 (dgr ρ 0) t1 T) :=
+      measureReal_mono inter_subset_right (volume_tcyl_lt_top x0 (dgr_pos hρ 0) hT.le t1).ne
+    rw [volume_real_tcyl x0 (dgr_pos hρ 0) hT.le, dgr_zero] at h1
+    calc dga v x0 t1 ρ T μ w 0 ≤ (2 * (2 * ρ)) ^ N * T := h1
+      _ = 2 ^ N * V := by rw [hV, mul_pow]; ring
+  have hlim := TauCeti.tendsto_atTop_zero_of_le_mul_pow_mul_rpow hY0 (dgb_gt_one hN hp0)
+    (by positivity) (hYstart.trans hδsmall) hrec
+  -- the sub-level set `[v < μ + w/2]` in `Q_ρ` is null
+  have hnull : volume.real ({z | v z < μ + w / 2} ∩ tcyl x0 ρ t1 T) = 0 := by
+    apply le_antisymm _ measureReal_nonneg
+    have hbound : ∀ n, volume.real ({z | v z < μ + w / 2} ∩ tcyl x0 ρ t1 T) ≤ V * Y n := by
+      intro n
+      simp only [hY]
+      rw [mul_div_cancel₀ _ hV0.ne']
+      apply measureReal_mono _ (measure_ne_top_of_subset inter_subset_right
+        (volume_tcyl_lt_top x0 (dgr_pos hρ n) hT.le t1).ne)
+      rintro z ⟨hz1, hz2⟩
+      exact ⟨lt_trans hz1 (lt_dgk hw n), prod_mono (cube_mono (le_dgr hρ n)) le_rfl hz2⟩
+    have hlim' : Tendsto (fun n => V * Y n) atTop (𝓝 (V * 0)) := hlim.const_mul V
+    rw [mul_zero] at hlim'
+    exact ge_of_tendsto' hlim' hbound
+  have hnull' : volume ({z | v z < μ + w / 2} ∩ tcyl x0 ρ t1 T) = 0 := by
+    rwa [measureReal_eq_zero_iff (measure_ne_top_of_subset inter_subset_right
+      (volume_tcyl_lt_top x0 hρ hT.le t1).ne)] at hnull
+  have hpt := le_of_volume_lt_eq_zero hρ (by linarith) hT h.cont hnull'
+  rintro ⟨x, t⟩ ⟨hx, ht1, ht2⟩
+  have h2p : 0 ≤ (1 - (2 : ℝ) ^ (-p)) * T := by
+    have : (2 : ℝ) ^ (-p) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos (by norm_num) (by linarith)
+    have : 0 ≤ 1 - (2 : ℝ) ^ (-p) := by linarith
+    positivity
+  have hmem : ((x, t) : SpT N) ∈ tcyl x0 ρ t1 T := by
+    refine ⟨cube_mono (by linarith) hx, ?_, ht2⟩
+    simp only at ht1 ⊢; linarith
+  have := hpt _ hmem
+  linarith
+
 end Core
 
 end StefanModulus
