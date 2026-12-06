@@ -63,9 +63,8 @@ def openSlab {N : ℕ} (E : Set (Sp N)) (a b : ℝ) : Set (SpT N) := E ×ˢ Ioo 
 noncomputable def capGamma {N : ℕ} (p ct α : ℝ) : ℝ :=
   capacity p (closedCube (0 : Sp N) (ct * α ^ 2)) (cube 0 3)
 
-/-- **Lemma 2.3** (super-solutions, lower bound), in the case used in Section 4. -/
-def Lemma23Lower (p Co C1 : ℝ) : Prop :=
-  ∃ νo : ℝ, 0 < νo ∧ νo < 1 ∧
+/-- Body of Lemma 2.3 (super-solutions, lower bound) with the constant `ν_o`. -/
+def L23L (p Co C1 νo : ℝ) : Prop :=
     ∀ ν ε : ℝ, 0 < ν → 0 < ε → ε < 1 →
     ∀ A, StructureCond N p Co C1 A →
     ∀ (E : Set (Sp N)) (a b : ℝ), IsOpen E →
@@ -78,9 +77,8 @@ def Lemma23Lower (p Co C1 : ℝ) : Prop :=
       (∀ x ∈ cube x0 ρ, μ + ξ * ω ≤ u (x, t1)) →
       ∀ z ∈ cube x0 (ρ / 2) ×ˢ Ioc t1 (t1 + h), μ + ξ * ω / 2 ≤ u z
 
-/-- **Lemma 2.3** (sub-solutions, upper bound), in the case used in Section 4. -/
-def Lemma23Upper (p Co C1 : ℝ) : Prop :=
-  ∃ νo : ℝ, 0 < νo ∧ νo < 1 ∧
+/-- Body of Lemma 2.3 (sub-solutions, upper bound) with the constant `ν_o`. -/
+def L23U (p Co C1 νo : ℝ) : Prop :=
     ∀ ν ε : ℝ, 0 < ν → 0 < ε → ε < 1 →
     ∀ A, StructureCond N p Co C1 A →
     ∀ (E : Set (Sp N)) (a b : ℝ), IsOpen E →
@@ -93,9 +91,9 @@ def Lemma23Upper (p Co C1 : ℝ) : Prop :=
       (∀ x ∈ cube x0 ρ, u (x, t1) ≤ μ - ξ * ω) →
       ∀ z ∈ cube x0 (ρ / 2) ×ˢ Ioc t1 (t1 + h), u z ≤ μ - ξ * ω / 2
 
-/-- **Lemma 2.4** (super-solutions, lower bound). -/
-def Lemma24Lower (p Co C1 : ℝ) : Prop :=
-  ∃ δ : ℝ, 0 < δ ∧ δ < 1 ∧ ∀ ν0 : ℝ, 0 < ν0 → ∃ c1 : ℝ, 0 < c1 ∧ c1 < 1 ∧
+/-- Body of Lemma 2.4 (super-solutions, lower bound) with constants `δ, c₁`, valid for all
+latent heats `ν ≤ ν₀`. -/
+def L24L (p Co C1 δ ν0 c1 : ℝ) : Prop :=
     ∀ ν ε : ℝ, 0 < ν → ν ≤ ν0 → 0 < ε → ε < 1 →
     ∀ A, StructureCond N p Co C1 A →
     ∀ (E : Set (Sp N)) (a b : ℝ), IsOpen E →
@@ -110,9 +108,8 @@ def Lemma24Lower (p Co C1 : ℝ) : Prop :=
           (t1 + δ * (ξ * ω) ^ (2 - p) * ρ ^ p),
         μ + ξ * ω / 4 ≤ u z
 
-/-- **Lemma 2.4** (sub-solutions, upper bound). -/
-def Lemma24Upper (p Co C1 : ℝ) : Prop :=
-  ∃ δ : ℝ, 0 < δ ∧ δ < 1 ∧ ∀ ν0 : ℝ, 0 < ν0 → ∃ c1 : ℝ, 0 < c1 ∧ c1 < 1 ∧
+/-- Body of Lemma 2.4 (sub-solutions, upper bound) with constants `δ, c₁`. -/
+def L24U (p Co C1 δ ν0 c1 : ℝ) : Prop :=
     ∀ ν ε : ℝ, 0 < ν → ν ≤ ν0 → 0 < ε → ε < 1 →
     ∀ A, StructureCond N p Co C1 A →
     ∀ (E : Set (Sp N)) (a b : ℝ), IsOpen E →
@@ -139,10 +136,8 @@ def Lemma31 (p Co C1 : ℝ) : Prop :=
     (∀ k : ℝ, k < -ε → ∃ A', StructureCond N p Co C1 A' ∧
         IsPSubSol p A' Ω (fun z => max (k - u z) 0))
 
-/-- **Proposition 3.1** (expansion of positivity with `p`-capacity), in the form described in the
-module docstring. -/
-def Prop31 (p Co C1 : ℝ) : Prop :=
-  ∃ ct ξt η B Λ : ℝ, 0 < ct ∧ ct < 1 ∧ 0 < ξt ∧ ξt < 1 ∧ 0 < η ∧ η < 1 ∧ 1 ≤ B ∧ 1 ≤ Λ ∧
+/-- Body of Proposition 3.1 with constants `c̃, ξ̃, η, B, Λ`. -/
+def P31 (p Co C1 ct ξt η B Λ : ℝ) : Prop :=
     ∀ A, StructureCond N p Co C1 A →
     ∀ (E : Set (Sp N)) (a b : ℝ), IsOpen E →
     ∀ v : SpT N → ℝ, ContinuousOn v (slab E a b) → (∀ z ∈ slab E a b, 0 ≤ v z) →
@@ -157,6 +152,27 @@ def Prop31 (p Co C1 : ℝ) : Prop :=
           Ioc (t0 + B * (ξt * k * capGamma (N := N) p ct α) ^ (2 - p) * ρ ^ p)
             (t0 + 2 * B * (ξt * k * capGamma (N := N) p ct α) ^ (2 - p) * ρ ^ p),
         η * k * capGamma (N := N) p ct α ≤ v z
+
+/-- **Lemma 2.3** (super-solutions, lower bound), in the case used in Section 4. -/
+def Lemma23Lower (p Co C1 : ℝ) : Prop := ∃ νo : ℝ, 0 < νo ∧ νo < 1 ∧ L23L N p Co C1 νo
+
+/-- **Lemma 2.3** (sub-solutions, upper bound), in the case used in Section 4. -/
+def Lemma23Upper (p Co C1 : ℝ) : Prop := ∃ νo : ℝ, 0 < νo ∧ νo < 1 ∧ L23U N p Co C1 νo
+
+/-- **Lemma 2.4** (super-solutions, lower bound): `δ` depends only on `{N,p,C_o,C_1}`, `c₁` also
+on an upper bound `ν₀` of the latent heat. -/
+def Lemma24Lower (p Co C1 : ℝ) : Prop :=
+  ∃ δ : ℝ, 0 < δ ∧ δ < 1 ∧ ∀ ν0 : ℝ, 0 < ν0 → ∃ c1 : ℝ, 0 < c1 ∧ c1 < 1 ∧ L24L N p Co C1 δ ν0 c1
+
+/-- **Lemma 2.4** (sub-solutions, upper bound). -/
+def Lemma24Upper (p Co C1 : ℝ) : Prop :=
+  ∃ δ : ℝ, 0 < δ ∧ δ < 1 ∧ ∀ ν0 : ℝ, 0 < ν0 → ∃ c1 : ℝ, 0 < c1 ∧ c1 < 1 ∧ L24U N p Co C1 δ ν0 c1
+
+/-- **Proposition 3.1** (expansion of positivity with `p`-capacity), in the form described in the
+module docstring. -/
+def Prop31 (p Co C1 : ℝ) : Prop :=
+  ∃ ct ξt η B Λ : ℝ, 0 < ct ∧ ct < 1 ∧ 0 < ξt ∧ ξt < 1 ∧ 0 < η ∧ η < 1 ∧ 1 ≤ B ∧ 1 ≤ Λ ∧
+    P31 N p Co C1 ct ξt η B Λ
 
 /-- **(A.4), `p = N`, lower bound**: `cap_N(K_δ, K_3) ≥ b₂ |ln δ|^{-(N-1)}`. -/
 def CapLowerCritical : Prop :=
