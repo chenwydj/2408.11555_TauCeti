@@ -19,3 +19,7 @@ import StefanModulus.Rescale
 import StefanModulus.Scaling
 import StefanModulus.Main
 import StefanModulus.Theorem11
+import StefanModulus.DeGiorgi
+import StefanModulus.DeGiorgiCore
+import StefanModulus.Lemma24
+import StefanModulus.Quoted
