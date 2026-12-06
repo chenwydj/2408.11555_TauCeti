@@ -1,0 +1,10 @@
+name = "StefanModulus"
+defaultTargets = ["StefanModulus"]
+
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "742227b84b65fb35df3f828fd5a8566f4ad4efd2"
+
+[[lean_lib]]
+name = "StefanModulus"
