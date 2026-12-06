@@ -36,7 +36,7 @@ variable {Z : Type*}
 
 section Iteration
 
-variable (C : ℝ → ℝ → Set Z) (u : Z → ℝ) (G : Set Z) (q : ℕ) (Λ lam : ℝ)
+variable (C : ℝ → ℝ → Set Z) (u : Z → ℝ) (G : Set Z) (q : ℝ) (Λ lam : ℝ)
   (H h η : ℝ → ℝ) (thr : ℝ) (a : ℕ → ℝ) (ρ0 : ℝ)
 
 /-- **Iteration (Section 4.5).**  Under the reduction-of-oscillation hypothesis `red`, the
@@ -91,7 +91,9 @@ theorem osc_iteration
           rwa [one_div, inv_mul_cancel₀ hΛpos.ne'] at this
         nlinarith
       · have e : H (a (n + 1)) * (lam ^ (n + 1) * ρ0) ^ q = (H (a (n + 1)) * lam ^ q) * ρ ^ q := by
-          rw [hρ, pow_succ, mul_pow, mul_pow, mul_pow]; ring
+          rw [hρ, show lam ^ (n + 1) * ρ0 = lam * (lam ^ n * ρ0) by rw [pow_succ]; ring,
+            Real.mul_rpow hlam0.le (by positivity)]
+          ring
         rw [e]
         exact mul_le_mul_of_nonneg_right (hnest n) (by positivity)
     refine ⟨hnext.trans (hsmall.trans hsub), ?_⟩
@@ -104,7 +106,7 @@ theorem osc_iteration
 `0 < r ≤ ρ₀` there is `n` with `λ^{n+1} ρ₀ < r ≤ λ^n ρ₀` and the oscillation of `u` on
 `C r (h₀ r^q)` is at most `max (a n) thr`. -/
 theorem osc_small_cylinder
-    (hC : ∀ ρ ρ' t t', ρ ≤ ρ' → t ≤ t' → C ρ t ⊆ C ρ' t')
+    (hC : ∀ ρ ρ' t t', ρ ≤ ρ' → t ≤ t' → C ρ t ⊆ C ρ' t') (hq : 0 ≤ q)
     (hΛ : 1 ≤ Λ) (hlam0 : 0 < lam) (hlam1 : lam < 1) (hlamΛ : Λ * lam ≤ 1 / Λ)
     (hhH : ∀ ω, 0 < ω → ω ≤ 1 → h ω ≤ H ω)
     (red : ∀ ρ > 0, ∀ ω, 0 < ω → ω ≤ 1 → thr < ω →
@@ -137,7 +139,7 @@ theorem osc_small_cylinder
     apply hC
     · have : 0 ≤ lam ^ m * ρ0 := by positivity
       nlinarith
-    · apply mul_le_mul (hH0 _ (ha0 m) (ha1 m)) (pow_le_pow_left₀ hr0.le hrm q) (by positivity)
+    · apply mul_le_mul (hH0 _ (ha0 m) (ha1 m)) (Real.rpow_le_rpow hr0.le hrm hq) (by positivity)
       linarith [hH0 _ (ha0 m) (ha1 m)]
   by_cases hall : ∀ m < n + 1, thr < a m
   · obtain ⟨hsub, hosc⟩ := hit n (fun m hm => hall m (by omega))
