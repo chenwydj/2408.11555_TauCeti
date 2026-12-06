@@ -6,6 +6,7 @@ import StefanModulus.Basic.WeakSolution
 import StefanModulus.Basic.SolutionLemmas
 import StefanModulus.Capacity
 import StefanModulus.CapacityBounds
+import StefanModulus.CapacityScaling
 import StefanModulus.Cited
 import StefanModulus.AppendixB
 import StefanModulus.Iteration
