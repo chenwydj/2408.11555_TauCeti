@@ -34,6 +34,7 @@ distributional form of the integral inequality of Definition 2.1 (the boundary t
 namespace StefanModulus
 
 open MeasureTheory
+open scoped ContDiff
 
 variable {N : ℕ}
 
@@ -49,7 +50,7 @@ noncomputable def dtime (φ : SpT N → ℝ) (z : SpT N) : ℝ := deriv (fun s =
 
 /-- Smooth test functions compactly supported in `Ω`. -/
 structure IsTestFn (Ω : Set (SpT N)) (φ : SpT N → ℝ) : Prop where
-  smooth : ContDiff ℝ ⊤ φ
+  smooth : ContDiff ℝ ∞ φ
   compact : HasCompactSupport φ
   support : tsupport φ ⊆ Ω
 
@@ -87,49 +88,49 @@ def openDomT (E : Set (Sp N)) (T : ℝ) : Set (SpT N) := E ×ˢ Set.Ioo 0 T
 /-- **Definition 2.1 (sub-solution).** `u` is a local weak sub-solution of the Stefan problem
 (1.1) with structure (1.3) in `E_T` if there is a selection `v ∈ β(u)` such that the weak
 inequality holds. -/
-def IsStefanSubSol (p ν : ℝ) (A : Sp N → ℝ → ℝ → Sp N → Sp N) (E : Set (Sp N)) (T : ℝ)
+def IsStefanSubSol (p ν : ℝ) (A : Sp N → ℝ → ℝ → Sp N → Sp N) (Ω : Set (SpT N))
     (u : SpT N → ℝ) : Prop :=
-  ∃ v Du, (∀ z ∈ openDomT E T, v z ∈ stefanGraph ν (u z)) ∧
-    IsWeakSubSolWith p v A (openDomT E T) u Du
+  ∃ v Du, (∀ z ∈ Ω, v z ∈ stefanGraph ν (u z)) ∧
+    IsWeakSubSolWith p v A Ω u Du
 
 /-- **Definition 2.1 (super-solution).** -/
-def IsStefanSuperSol (p ν : ℝ) (A : Sp N → ℝ → ℝ → Sp N → Sp N) (E : Set (Sp N)) (T : ℝ)
+def IsStefanSuperSol (p ν : ℝ) (A : Sp N → ℝ → ℝ → Sp N → Sp N) (Ω : Set (SpT N))
     (u : SpT N → ℝ) : Prop :=
-  ∃ v Du, (∀ z ∈ openDomT E T, v z ∈ stefanGraph ν (u z)) ∧
-    IsWeakSuperSolWith p v A (openDomT E T) u Du
+  ∃ v Du, (∀ z ∈ Ω, v z ∈ stefanGraph ν (u z)) ∧
+    IsWeakSuperSolWith p v A Ω u Du
 
 /-- **Definition 2.1 (solution)**: both a sub- and a super-solution. -/
-def IsStefanSol (p ν : ℝ) (A : Sp N → ℝ → ℝ → Sp N → Sp N) (E : Set (Sp N)) (T : ℝ)
+def IsStefanSol (p ν : ℝ) (A : Sp N → ℝ → ℝ → Sp N → Sp N) (Ω : Set (SpT N))
     (u : SpT N → ℝ) : Prop :=
-  IsStefanSubSol p ν A E T u ∧ IsStefanSuperSol p ν A E T u
+  IsStefanSubSol p ν A Ω u ∧ IsStefanSuperSol p ν A Ω u
 
 /-! ### The regularised Stefan problem (2.2) -/
 
 /-- Weak sub-solution of the regularised problem (2.2) `∂_t β_ε(u) - div A = 0`. -/
-def IsRegSubSol (p ν ε : ℝ) (A : Sp N → ℝ → ℝ → Sp N → Sp N) (E : Set (Sp N)) (T : ℝ)
+def IsRegSubSol (p ν ε : ℝ) (A : Sp N → ℝ → ℝ → Sp N → Sp N) (Ω : Set (SpT N))
     (u : SpT N → ℝ) : Prop :=
-  ∃ Du, IsWeakSubSolWith p (fun z => βε ν ε (u z)) A (openDomT E T) u Du
+  ∃ Du, IsWeakSubSolWith p (fun z => βε ν ε (u z)) A Ω u Du
 
 /-- Weak super-solution of the regularised problem (2.2). -/
-def IsRegSuperSol (p ν ε : ℝ) (A : Sp N → ℝ → ℝ → Sp N → Sp N) (E : Set (Sp N)) (T : ℝ)
+def IsRegSuperSol (p ν ε : ℝ) (A : Sp N → ℝ → ℝ → Sp N → Sp N) (Ω : Set (SpT N))
     (u : SpT N → ℝ) : Prop :=
-  ∃ Du, IsWeakSuperSolWith p (fun z => βε ν ε (u z)) A (openDomT E T) u Du
+  ∃ Du, IsWeakSuperSolWith p (fun z => βε ν ε (u z)) A Ω u Du
 
 /-- Weak solution of the regularised problem (2.2). -/
-def IsRegSol (p ν ε : ℝ) (A : Sp N → ℝ → ℝ → Sp N → Sp N) (E : Set (Sp N)) (T : ℝ)
+def IsRegSol (p ν ε : ℝ) (A : Sp N → ℝ → ℝ → Sp N → Sp N) (Ω : Set (SpT N))
     (u : SpT N → ℝ) : Prop :=
-  IsRegSubSol p ν ε A E T u ∧ IsRegSuperSol p ν ε A E T u
+  IsRegSubSol p ν ε A Ω u ∧ IsRegSuperSol p ν ε A Ω u
 
 /-! ### The parabolic `p`-Laplacian type equation (3.1) -/
 
 /-- Weak sub-solution of (3.1) `∂_t u - div A(x,t,u,Du) = 0`. -/
-def IsPSubSol (p : ℝ) (A : Sp N → ℝ → ℝ → Sp N → Sp N) (E : Set (Sp N)) (T : ℝ)
+def IsPSubSol (p : ℝ) (A : Sp N → ℝ → ℝ → Sp N → Sp N) (Ω : Set (SpT N))
     (u : SpT N → ℝ) : Prop :=
-  ∃ Du, IsWeakSubSolWith p u A (openDomT E T) u Du
+  ∃ Du, IsWeakSubSolWith p u A Ω u Du
 
 /-- Weak super-solution of (3.1). -/
-def IsPSuperSol (p : ℝ) (A : Sp N → ℝ → ℝ → Sp N → Sp N) (E : Set (Sp N)) (T : ℝ)
+def IsPSuperSol (p : ℝ) (A : Sp N → ℝ → ℝ → Sp N → Sp N) (Ω : Set (SpT N))
     (u : SpT N → ℝ) : Prop :=
-  ∃ Du, IsWeakSuperSolWith p u A (openDomT E T) u Du
+  ∃ Du, IsWeakSuperSolWith p u A Ω u Du
 
 end StefanModulus
